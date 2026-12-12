@@ -43,9 +43,24 @@ def synthetic_matcher() -> PlayerMatcher:
     return PlayerMatcher(build_demo_repository())
 
 
-def reset_filters() -> None:
-    for key in FILTER_KEYS:
-        st.session_state.pop(key, None)
+def reset_filters(
+    age_bounds: tuple[int, int] | None = None,
+    overall_bounds: tuple[int, int] | None = None,
+) -> None:
+    if age_bounds is None or overall_bounds is None:
+        for key in FILTER_KEYS:
+            st.session_state.pop(key, None)
+        return
+    st.session_state["filter_same_cluster"] = True
+    st.session_state["filter_age"] = age_bounds
+    st.session_state["filter_overall"] = overall_bounds
+    st.session_state["filter_positions"] = []
+    st.session_state["filter_genders"] = []
+    st.session_state["filter_leagues"] = []
+    st.session_state["filter_teams"] = []
+    st.session_state["filter_nationalities"] = []
+    st.session_state["filter_top_n"] = 10
+    st.session_state["filter_weight"] = 0.2
 
 
 def reset_source() -> None:
@@ -122,7 +137,12 @@ def filter_panel(repo: PlayerRepository) -> tuple[dict, int, float]:
             )
         with c_reset:
             st.write("")
-            st.button("Đặt lại bộ lọc", on_click=reset_filters, width="stretch")
+            st.button(
+                "Đặt lại bộ lọc",
+                on_click=reset_filters,
+                args=(repo.bounds("age"), repo.bounds("overall")),
+                width="stretch",
+            )
     return (
         {
             "positions": positions,

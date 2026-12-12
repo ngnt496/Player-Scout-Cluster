@@ -1,6 +1,6 @@
 # ⚽ Player Scout Style Lab
 
-Hệ thống **Phân cụm Lối chơi & Gợi ý Cầu thủ Tương đồng** dựa trên **29 chỉ số kỹ năng chi tiết** của cầu thủ bóng đá ngoài sân (loại trừ Thủ môn `GK`) trong EA Sports FC.
+Hệ thống **Phân cụm Lối chơi & Gợi ý Cầu thủ Tương đồng** dựa trên **29 chỉ số kỹ năng chi tiết** của cầu thủ bóng đá ngoài sân (loại trừ Thủ môn `GK`).
 
 ---
 

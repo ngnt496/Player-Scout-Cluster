@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import html
+import math
 import os
 from pathlib import Path
 from time import perf_counter
@@ -191,6 +192,26 @@ def render_results(payload: dict, elapsed_ms: float, repo: PlayerRepository) -> 
     ].copy()
     summary.insert(0, "rank", range(1, len(summary) + 1))
     summary["similarity_score"] *= 100
+
+    page_size = 10
+    total_pages = max(1, math.ceil(len(summary) / page_size))
+    if total_pages > 1:
+        p_col, info_col = st.columns([1, 3])
+        with p_col:
+            page = st.selectbox(
+                "Trang",
+                range(1, total_pages + 1),
+                key=f"results_page_{len(summary)}",
+                format_func=lambda p: f"Trang {p}/{total_pages}",
+            )
+        start = (page - 1) * page_size
+        end = min(start + page_size, len(summary))
+        with info_col:
+            st.caption(f"Đang hiển thị hạng {start + 1}–{end} trong tổng số {len(summary)} ứng viên")
+    else:
+        page, start, end = 1, 0, len(summary)
+
+    page_summary = summary.iloc[start:end]
     fingerprint = hashlib.sha256(
         (
             payload["target_player"]["player_id"]
@@ -201,12 +222,12 @@ def render_results(payload: dict, elapsed_ms: float, repo: PlayerRepository) -> 
         ).encode()
     ).hexdigest()[:16]
     event = st.dataframe(
-        summary,
+        page_summary,
         hide_index=True,
         width="stretch",
         on_select="rerun",
         selection_mode="single-row",
-        key=f"ranking_{fingerprint}",
+        key=f"ranking_{fingerprint}_p{page}",
         column_config={
             "rank": st.column_config.NumberColumn("#", format="%d"),
             "name": "Cầu thủ",
@@ -232,7 +253,11 @@ def render_results(payload: dict, elapsed_ms: float, repo: PlayerRepository) -> 
         mime="text/csv",
     )
     selected_rows = event.selection.rows
-    selected_index = selected_rows[0] if selected_rows and selected_rows[0] < len(results) else 0
+    selected_index = (
+        start + selected_rows[0]
+        if selected_rows and (start + selected_rows[0]) < len(results)
+        else start
+    )
     selected_id = st.selectbox(
         "Chọn ứng viên để so sánh (hoặc bấm một hàng trong bảng)",
         results["player_id"].tolist(),

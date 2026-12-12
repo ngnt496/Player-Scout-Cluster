@@ -261,7 +261,7 @@ def render_results(payload: dict, elapsed_ms: float, repo: PlayerRepository) -> 
 
 def main() -> None:
     st.set_page_config(
-        page_title="⚽ Player Scout Style Lab",
+        page_title="Player Scout Style Lab",
         page_icon="⚽",
         layout="wide",
         initial_sidebar_state="collapsed",

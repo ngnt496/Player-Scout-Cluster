@@ -67,9 +67,10 @@ Project/
 │   ├── ea_ratings_scraper.py              # Script cào dữ liệu thô từ EA Sports FC API
 │   └── preprocess.ipynb                   # Notebook lọc GK, tính age, chuẩn hóa 29 chỉ số
 ├── artifacts/                             # Artifact mô hình từ TEAM MODEL
-│   ├── kmeans_model.joblib                # Mô hình K-Means đã huấn luyện
+│   ├── kmeans_model.joblib                # Mô hình K-Means 2 tầng đã huấn luyện
 │   ├── style_config.json                  # Danh sách 29 cột kỹ năng & tham số chuẩn hóa
-│   └── cluster_profiles.json              # Tên gọi, mô tả và thống kê đặc trưng từng cụm
+│   ├── cluster_profiles.json              # Tên gọi, mô tả và thống kê đặc trưng 12 cụm
+│   └── k1_evaluation.png                  # Biểu đồ Elbow, Silhouette/DB & so sánh K1=5 vs K1=6
 ├── model_pipeline/                        # Mã nguồn của TEAM MODEL
 │   ├── __init__.py
 │   ├── config.py                          # Định nghĩa tên cột, đường dẫn, dải K thử nghiệm
@@ -82,7 +83,10 @@ Project/
 │   └── app.py                             # Giao diện người dùng (xem chỉ số, lọc lại liên tục)
 ├── docs/                                  # (Ignore trên Git) Tài liệu thiết kế dự án
 │   └── system_design_pipeline.md          # Tài liệu thiết kế hệ thống & pipeline (file này)
+├── tests/                                 # Kiểm thử Data Contract, matcher & app
+├── streamlit_app.py                       # Điểm khởi chạy giao diện Streamlit
 ├── .gitignore
+├── README.md
 └── requirements.txt
 ```
 
@@ -172,8 +176,8 @@ Cấu trúc JSON mô tả từng cụm để giao diện hiển thị giải th�
      * Chuẩn hóa tiếp **theo cột (`StandardScaler` nội cụm)** trên các vector thuộc cụm $c$ để triệt tiêu điểm chung của nhóm và làm nổi bật các chỉ số tạo sự khác biệt:
        $$z_{i,j}^{(c)} = \frac{\tilde{x}_{i,j} - \mu_{c,j}}{\sigma_{c,j} + \epsilon}$$
      * Đánh giá $k_2 \in [2, 4]$ theo Silhouette nội cụm (ràng buộc mỗi cụm con $\ge 150$ cầu thủ) và huấn luyện `KMeans` con.
-  3. Phân tích tâm cụm trong không gian chuẩn hóa nội cụm để đặt nhãn `style_label` (VD: `CB/CDM - Pace & Mobility` vs `CB/CDM - Ball-Winning Stopper`; `ST/LM - Pace & Mobility` vs `ST/CAM - Clinical Finisher`) và lưu mô tả kèm cầu thủ tiêu biểu.
-  4. Gắn `row_idx`, `style_cluster` (`0..11`), `style_label`, `cluster_distance` vào bảng dữ liệu.
+  3. Đặt tên `style_label` khách quan trực tiếp từ 3 chỉ số nổi bật nhất của tâm cụm nội bộ (kèm vị trí phổ biến và Top 5 cầu thủ `overall` cao nhất).
+  4. Gắn `row_idx`, `style_cluster` (`0..11`), `style_label`, `cluster_distance` (tính theo khoảng cách Euclidean trên `style_matrix` tới trung bình cụm) vào bảng dữ liệu.
 * **Output:**
   * `data/players_clustered.parquet` (`14,412 × 44`)
   * `artifacts/kmeans_model.joblib` (gồm `tier1` và `tier2`)

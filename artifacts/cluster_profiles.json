@@ -1,0 +1,302 @@
+{
+  "0": {
+    "name": "RB/LB - Ball-Winning Stopper",
+    "parent_cluster": 0,
+    "description": "Nổi trội hơn mặt bằng nhóm về đọc tình huống, kèm người và tắc bóng (vị trí phổ biến: RB, LB, CDM; trội nhất: standing_tackle, interceptions, sliding_tackle)",
+    "player_count": 1653,
+    "top_attributes": [
+      "standing_tackle",
+      "interceptions",
+      "sliding_tackle",
+      "defensive_awareness",
+      "reactions"
+    ],
+    "top_positions": [
+      "RB",
+      "LB",
+      "CDM"
+    ],
+    "sample_players": [
+      "Jules Koundé",
+      "Nuno Mendes",
+      "Carvajal",
+      "N'Golo Kanté",
+      "Marc Cucurella"
+    ]
+  },
+  "1": {
+    "name": "RB/LB - Pace & Mobility",
+    "parent_cluster": 0,
+    "description": "Nổi trội hơn mặt bằng nhóm về tốc độ bứt phá và độ linh hoạt (vị trí phổ biến: RB, LB, CM; trội nhất: acceleration, sprint_speed, long_shots)",
+    "player_count": 1242,
+    "top_attributes": [
+      "acceleration",
+      "sprint_speed",
+      "long_shots",
+      "jumping",
+      "shot_power"
+    ],
+    "top_positions": [
+      "RB",
+      "LB",
+      "CM"
+    ],
+    "sample_players": [
+      "Alphonso Davies",
+      "Theo Hernández",
+      "Barış Alper Yılmaz",
+      "Andrei Rațiu",
+      "Yuri Berchiche"
+    ]
+  },
+  "2": {
+    "name": "LM/RM - Pace & Mobility",
+    "parent_cluster": 1,
+    "description": "Nổi trội hơn mặt bằng nhóm về tốc độ bứt phá và độ linh hoạt (vị trí phổ biến: LM, RM, CAM; trội nhất: acceleration, sprint_speed, jumping)",
+    "player_count": 1689,
+    "top_attributes": [
+      "acceleration",
+      "sprint_speed",
+      "jumping",
+      "agility",
+      "heading_accuracy"
+    ],
+    "top_positions": [
+      "LM",
+      "RM",
+      "CAM"
+    ],
+    "sample_players": [
+      "Bryan Mbeumo",
+      "Malcom",
+      "Salem Al Dawsari",
+      "Anthony Elanga",
+      "Gabriel Martinelli"
+    ]
+  },
+  "3": {
+    "name": "CAM/RM - Playmaker / Ball-Playing",
+    "parent_cluster": 1,
+    "description": "Nổi trội hơn mặt bằng nhóm về chuyền bóng, kiểm soát và nhãn quan (vị trí phổ biến: CAM, RM, LM; trội nhất: vision, short_passing, long_passing)",
+    "player_count": 1102,
+    "top_attributes": [
+      "vision",
+      "short_passing",
+      "long_passing",
+      "curve",
+      "ball_control"
+    ],
+    "top_positions": [
+      "CAM",
+      "RM",
+      "LM"
+    ],
+    "sample_players": [
+      "Mohamed Salah",
+      "Ousmane Dembélé",
+      "Lamine Yamal",
+      "Vini Jr.",
+      "Raphinha"
+    ]
+  },
+  "4": {
+    "name": "CM/LB - Pace & Mobility",
+    "parent_cluster": 2,
+    "description": "Nổi trội hơn mặt bằng nhóm về tốc độ bứt phá và độ linh hoạt (vị trí phổ biến: CM, LB, RB; trội nhất: acceleration, sprint_speed, agility)",
+    "player_count": 955,
+    "top_attributes": [
+      "acceleration",
+      "sprint_speed",
+      "agility",
+      "jumping",
+      "balance"
+    ],
+    "top_positions": [
+      "CM",
+      "LB",
+      "RB"
+    ],
+    "sample_players": [
+      "Jonathan Clauss",
+      "Geny Catamo",
+      "Diego Moreira",
+      "Orbelín Pineda",
+      "Yankuba Minteh"
+    ]
+  },
+  "5": {
+    "name": "CM/CDM - Playmaker / Ball-Playing",
+    "parent_cluster": 2,
+    "description": "Nổi trội hơn mặt bằng nhóm về chuyền bóng, kiểm soát và nhãn quan (vị trí phổ biến: CM, CDM, CAM; trội nhất: short_passing, long_passing, ball_control)",
+    "player_count": 1051,
+    "top_attributes": [
+      "short_passing",
+      "long_passing",
+      "ball_control",
+      "vision",
+      "reactions"
+    ],
+    "top_positions": [
+      "CM",
+      "CDM",
+      "CAM"
+    ],
+    "sample_players": [
+      "Pedri",
+      "Vitinha",
+      "Achraf Hakimi",
+      "Nicolò Barella",
+      "Frenkie de Jong"
+    ]
+  },
+  "6": {
+    "name": "ST/LM - Pace & Mobility",
+    "parent_cluster": 3,
+    "description": "Nổi trội hơn mặt bằng nhóm về tốc độ bứt phá và độ linh hoạt (vị trí phổ biến: ST, LM, RM; trội nhất: acceleration, sprint_speed, agility)",
+    "player_count": 1184,
+    "top_attributes": [
+      "acceleration",
+      "sprint_speed",
+      "agility",
+      "balance",
+      "stamina"
+    ],
+    "top_positions": [
+      "ST",
+      "LM",
+      "RM"
+    ],
+    "sample_players": [
+      "Luis Díaz",
+      "Rafael Leão",
+      "Loïs Openda",
+      "Iñaki Williams",
+      "Karim Adeyemi"
+    ]
+  },
+  "7": {
+    "name": "ST/CAM - Clinical Finisher",
+    "parent_cluster": 3,
+    "description": "Nổi trội hơn mặt bằng nhóm về chọn vị trí, dứt điểm và lực sút (vị trí phổ biến: ST, CAM, LM; trội nhất: positioning, finishing, heading_accuracy)",
+    "player_count": 1279,
+    "top_attributes": [
+      "positioning",
+      "finishing",
+      "heading_accuracy",
+      "shot_power",
+      "volleys"
+    ],
+    "top_positions": [
+      "ST",
+      "CAM",
+      "LM"
+    ],
+    "sample_players": [
+      "Kylian Mbappé",
+      "Erling Haaland",
+      "Harry Kane",
+      "Alexander Isak",
+      "Robert Lewandowski"
+    ]
+  },
+  "8": {
+    "name": "CM/CDM - Playmaker / Ball-Playing #2",
+    "parent_cluster": 4,
+    "description": "Nổi trội hơn mặt bằng nhóm về chuyền bóng, kiểm soát và nhãn quan (vị trí phổ biến: CM, CDM, CAM; trội nhất: curve, vision, fk_accuracy)",
+    "player_count": 381,
+    "top_attributes": [
+      "curve",
+      "vision",
+      "fk_accuracy",
+      "ball_control",
+      "short_passing"
+    ],
+    "top_positions": [
+      "CM",
+      "CDM",
+      "CAM"
+    ],
+    "sample_players": [
+      "Jude Bellingham",
+      "Joshua Kimmich",
+      "Alexis Mac Allister",
+      "Kevin De Bruyne",
+      "Bruno Guimarães"
+    ]
+  },
+  "9": {
+    "name": "CDM/CM - Aerial & Physical",
+    "parent_cluster": 4,
+    "description": "Nổi trội hơn mặt bằng nhóm về thể chất, tranh chấp và không chiến (vị trí phổ biến: CDM, CM, CB; trội nhất: jumping, heading_accuracy, strength)",
+    "player_count": 653,
+    "top_attributes": [
+      "jumping",
+      "heading_accuracy",
+      "strength",
+      "sliding_tackle",
+      "defensive_awareness"
+    ],
+    "top_positions": [
+      "CDM",
+      "CM",
+      "CB"
+    ],
+    "sample_players": [
+      "Rodri",
+      "Federico Valverde",
+      "Moisés Caicedo",
+      "Declan Rice",
+      "Sandro Tonali"
+    ]
+  },
+  "10": {
+    "name": "CB/CDM - Pace & Mobility",
+    "parent_cluster": 5,
+    "description": "Nổi trội hơn mặt bằng nhóm về tốc độ bứt phá và độ linh hoạt (vị trí phổ biến: CB, CDM, RB; trội nhất: agility, acceleration, dribbling)",
+    "player_count": 1202,
+    "top_attributes": [
+      "agility",
+      "acceleration",
+      "dribbling",
+      "sprint_speed",
+      "positioning"
+    ],
+    "top_positions": [
+      "CB",
+      "CDM",
+      "RB"
+    ],
+    "sample_players": [
+      "Benjamin White",
+      "Denis Zakaria",
+      "Davinson Sánchez",
+      "Felix Nmecha",
+      "Joelinton"
+    ]
+  },
+  "11": {
+    "name": "CB/CDM - Ball-Winning Stopper",
+    "parent_cluster": 5,
+    "description": "Nổi trội hơn mặt bằng nhóm về đọc tình huống, kèm người và tắc bóng (vị trí phổ biến: CB, CDM, RB; trội nhất: defensive_awareness, standing_tackle, interceptions)",
+    "player_count": 2021,
+    "top_attributes": [
+      "defensive_awareness",
+      "standing_tackle",
+      "interceptions",
+      "sliding_tackle",
+      "heading_accuracy"
+    ],
+    "top_positions": [
+      "CB",
+      "CDM",
+      "RB"
+    ],
+    "sample_players": [
+      "Virgil van Dijk",
+      "Gabriel",
+      "Jonathan Tah",
+      "William Saliba",
+      "Alessandro Bastoni"
+    ]
+  }
+}

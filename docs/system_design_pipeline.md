@@ -25,12 +25,13 @@ Hệ thống phân cụm cầu thủ đá sân (**loại trừ Thủ môn - `GK`
                                   │
                                   ▼
      ┌────────────────────────────────────────────────────────┐
-     │         TEAM MODEL (Feature Eng + K-Means)             │
+     │         TEAM MODEL (Feature Eng + 2-Tier K-Means)      │
      │                                                        │
-     │  1. Style Feature Engineering (Row-wise Z-score trên   │
-     │     29 chỉ số -> style_matrix.npy)                     │
-     │  2. Train K-Means (chọn K, gán cụm & mô tả lối chơi)   │
-     │  3. Export Data Contract Artifacts                     │
+     │  1. Row-wise Z-score trên 29 chỉ số -> style_matrix.npy│
+     │  2. Tầng 1: K-Means toàn cục (K1=6 đại nhóm lối chơi)  │
+     │  3. Tầng 2: Chuẩn hóa nội cụm + K-Means con -> 12 cụm  │
+     │     playstyle chi tiết                                 │
+     │  4. Export Data Contract Artifacts                     │
      └────────────────────────────┬───────────────────────────┘
                                   │
           ┌───────────────────────┴───────────────────────┐
@@ -57,7 +58,7 @@ Hệ thống phân cụm cầu thủ đá sân (**loại trừ Thủ môn - `GK`
 
 ```text
 Project/
-├── data/                                  # (Ignore trên Git) Dữ liệu thô, sạch & artifact dữ liệu
+├── data/
 │   ├── players_raw.csv                    # [Đã có] 17,873 cầu thủ thô từ EA API (bao gồm GK)
 │   ├── players_29_attributes.csv          # 15,859 cầu thủ ngoài sân sạch với 29 chỉ số
 │   ├── players_clustered.parquet          # Bảng cầu thủ đá sân đầy đủ thuộc tính + nhãn cụm
@@ -92,7 +93,7 @@ Project/
 Để hai team phát triển độc lập mà không xung đột khi ghép nối, các artifact đầu ra của **Team Model** (và cũng là đầu vào của **Team System**) phải tuân thủ quy chuẩn sau:
 
 ### 3.1. File `data/players_clustered.parquet`
-* **Phạm vi:** Chỉ gồm cầu thủ đá sân (đã loại bỏ hoàn toàn `GK`), chỉ số dòng `row_idx` đánh số liên tục từ `0` đến `N - 1` (`N = 15,859` nếu giữ cả nam và nữ).
+* **Phạm vi:** Chỉ gồm cầu thủ đá sân (đã loại bỏ hoàn toàn `GK`), chỉ số dòng `row_idx` đánh số liên tục từ `0` đến `N - 1` (`N = 14,412` cầu thủ nam ngoài sân sau bước tiền xử lý).
 * **Các cột bắt buộc:**
   * **Liên kết & Định danh:** `row_idx` (`int64`, `0..N-1`), `player_id` (`str`), `name` (`str`).
   * **Thuộc tính dùng để lọc & hiển thị:**
@@ -163,17 +164,20 @@ Cấu trúc JSON mô tả từng cụm để giao diện hiển thị giải th�
      $$\tilde{x}_{i,j} = \frac{x_{i,j} - \mu_i}{\sigma_i + \epsilon}$$
 * **Output:** `data/style_matrix.npy`, `artifacts/style_config.json`.
 
-#### Công đoạn 1.2: Huấn luyện & Đánh giá K-Means (`train_kmeans.py`)
-* **Input:** `data/players_29_attributes.csv`, `data/style_matrix.npy`, dải giá trị $K$ thử nghiệm (VD: $K \in [6, 12]$) và `random_state`.
-* **Quy trình xử lý:**
-  1. Tính **Inertia (Elbow)** và **Silhouette Score** cho từng $K$ để chọn số cụm tối ưu.
-  2. Huấn luyện `KMeans` trên `style_matrix.npy`.
-  3. Phân tích trung bình 29 chỉ số của từng cụm và cầu thủ gần tâm cụm nhất để đặt `style_label` và mô tả chuyên môn.
-  4. Gắn `row_idx`, `style_cluster`, `style_label`, `cluster_distance` vào bảng dữ liệu.
+#### Công đoạn 1.2: Huấn luyện & Đánh giá K-Means 2 tầng (`train_kmeans.py`)
+* **Input:** `data/players_29_attributes.csv`, `data/style_matrix.npy`, dải số cụm Tầng 1 $K_1 \in [6, 12]$, Tầng 2 $k_2 \in [2, 4]$, `MIN_SUBCLUSTER_SIZE = 150` và `random_state = 42`.
+* **Quy trình xử lý (2-Tier Hierarchical K-Means):**
+  1. **Tầng 1 (Đại nhóm lối chơi nền tảng):** Tính Inertia và Silhouette Score cho từng $K_1 \in [6, 12]$ trên `style_matrix.npy` (Row-wise Z-score) → chọn $K_1 = 6$ (Silhouette = `0.1689`).
+  2. **Tầng 2 (Playstyle chi tiết bên trong từng nhóm):** Với mỗi cụm tầng 1 $c \in \{0..K_1-1\}$:
+     * Chuẩn hóa tiếp **theo cột (`StandardScaler` nội cụm)** trên các vector thuộc cụm $c$ để triệt tiêu điểm chung của nhóm và làm nổi bật các chỉ số tạo sự khác biệt:
+       $$z_{i,j}^{(c)} = \frac{\tilde{x}_{i,j} - \mu_{c,j}}{\sigma_{c,j} + \epsilon}$$
+     * Đánh giá $k_2 \in [2, 4]$ theo Silhouette nội cụm (ràng buộc mỗi cụm con $\ge 150$ cầu thủ) và huấn luyện `KMeans` con.
+  3. Phân tích tâm cụm trong không gian chuẩn hóa nội cụm để đặt nhãn `style_label` (VD: `CB/CDM - Pace & Mobility` vs `CB/CDM - Ball-Winning Stopper`; `ST/LM - Pace & Mobility` vs `ST/CAM - Clinical Finisher`) và lưu mô tả kèm cầu thủ tiêu biểu.
+  4. Gắn `row_idx`, `style_cluster` (`0..11`), `style_label`, `cluster_distance` vào bảng dữ liệu.
 * **Output:**
-  * `data/players_clustered.parquet`
-  * `artifacts/kmeans_model.joblib`
-  * `artifacts/cluster_profiles.json`
+  * `data/players_clustered.parquet` (`14,412 × 44`)
+  * `artifacts/kmeans_model.joblib` (gồm `tier1` và `tier2`)
+  * `artifacts/cluster_profiles.json` (`12` cụm lối chơi chi tiết, có thêm `parent_cluster`)
 
 ---
 
@@ -218,8 +222,9 @@ Cấu trúc JSON mô tả từng cụm để giao diện hiển thị giải th�
 
 ## 5. Checklist Đồng bộ & Kiểm thử Tích hợp (2 Team)
 
-* [x] **Giai đoạn 0 hoàn tất:** Đã thu thập `data/players_raw.csv` (`17,873` dòng) và có `data_crawl_preprocess/preprocess.ipynb` xuất `data/players_29_attributes.csv` (`15,859` cầu thủ ngoài sân, đủ 29 chỉ số).
-* [ ] **Khớp số dòng & Index:** `len(players_clustered) == style_matrix.shape[0]` và cột `row_idx` chạy liên tục `0..N-1`.
-* [ ] **Sạch thủ môn:** Không còn bản ghi nào chứa `"GK"` trong `positions` của `players_clustered.parquet`.
+* [x] **Giai đoạn 0 hoàn tất:** Đã thu thập `data/players_raw.csv` (`17,873` dòng) và chạy `data_crawl_preprocess/preprocess.ipynb` xuất `data/players_29_attributes.csv` (`14,412` cầu thủ nam ngoài sân, đủ 29 chỉ số).
+* [x] **Team Model hoàn tất (`K-Means 2 tầng` → `12` cụm):** Đã xuất `data/players_clustered.parquet`, `data/style_matrix.npy`, `artifacts/kmeans_model.joblib`, `artifacts/style_config.json`, `artifacts/cluster_profiles.json`.
+* [x] **Khớp số dòng & Index:** `len(players_clustered) == style_matrix.shape[0] == 14412` và cột `row_idx` chạy liên tục `0..14411`.
+* [x] **Sạch thủ môn:** Không còn bản ghi nào chứa `"GK"` trong `positions` của `players_clustered.parquet`.
 * [ ] **Kiểu dữ liệu lọc sạch:** `age`, `overall` và 29 cột chỉ số đều ở dạng số nguyên sạch (không chứa `NaN`) để bộ lọc khoảng (`min` – `max`) hoạt động chính xác.
 * [ ] **Tốc độ lọc lại:** Thay đổi bộ lọc trên UI phản hồi dưới `100ms` mà không gọi lại quá trình huấn luyện `KMeans`.

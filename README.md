@@ -6,10 +6,10 @@ Hệ thống **Phân cụm Lối chơi & Gợi ý Cầu thủ Tương đồng** 
 
 ## 1. Nguồn dữ liệu & Lý do lựa chọn
 
-- **Nguồn dữ liệu:** Backend API chính thức của trang tra cứu chỉ số EA Sports FC (`https://drop-api.ea.com/rating/ea-sports-fc`), thu thập bằng [ea_ratings_scraper.py](data_crawl_preprocess/ea_ratings_scraper.py) và lưu thô tại `data/players_raw.csv` (**`17,873`** cầu thủ, **`58`** cột).
+- **Nguồn dữ liệu:** Backend API chính thức của trang tra cứu chỉ số EA Sports FC (`https://drop-api.ea.com/rating/ea-sports-fc`), thu thập bằng [ea_ratings_scraper.py](data_crawl_preprocess/ea_ratings_scraper.py) và lưu tại `data/players_raw.csv` (**`17,873`** cầu thủ, **`58`** cột).
 - **Lý do chọn nguồn này:**
   - Các trang cộng đồng như SoFIFA và FUTWIZ hiện chặn request tự động bằng Cloudflare (`HTTP 403`).
-  - API của EA trả về JSON trực tiếp (`HTTP 200`), chứa **chỉ số gốc (Career Mode / Kick-Off)** — mỗi cầu thủ chỉ có **1 bản ghi duy nhất** (không bị nhân bản hàng chục thẻ promo như Ultimate Team) và có đầy đủ **29 chỉ số chi tiết** kèm ảnh chân dung (`photo_url`).
+  - API của EA trả về JSON trực tiếp (`HTTP 200`), chứa **chỉ số gốc** — mỗi cầu thủ chỉ có **1 bản ghi duy nhất** và có đầy đủ **chỉ số chi tiết** kèm ảnh chân dung (`photo_url`).
 
 ---
 
@@ -30,7 +30,7 @@ Từ `data/players_raw.csv` (`17,873 × 58`), notebook [preprocess.ipynb](data_c
 
 ---
 
-## 3. Phương pháp Mô hình & Lý do các Quyết định (`model_pipeline/`)
+## 3. Phương pháp Mô hình & Quyết định (`model_pipeline/`)
 
 ### Bước 1: Chuẩn hóa theo hàng (Row-wise Z-score Normalization)
 Trong [features.py](model_pipeline/features.py), mỗi cầu thủ $i$ được chuẩn hóa trên chính 29 chỉ số của bản thân:
@@ -44,7 +44,7 @@ Trong [train_kmeans.py](model_pipeline/train_kmeans.py):
   - **Lý do chọn `K1 = 6`:** `K=2, 3` chỉ chia thô Công–Thủ; `K=5` gộp chung `1,004 RB + 979 LB` với `897 CM + 452 CDM` vào một cụm; **`K=6`** là điểm gãy Elbow (`-4.7%` Inertia) và là điểm đầu tiên tách rạch ròi 6 đại nhóm vai trò (xem biểu đồ `artifacts/k1_evaluation.png`).
 - **Tầng 2 (`StandardScaler` nội cụm + K-Means con → `12` cụm chi tiết):**
   - Bên trong mỗi cụm Tầng 1, chuẩn hóa tiếp **theo cột** để triệt tiêu đặc điểm chung của nhóm (VD: mọi `CB` đều cao về phòng ngự), làm nổi bật các chỉ số tạo sự khác biệt rồi chạy K-Means con ($k_2 \in [2, 4]$).
-  - Tên cụm được sinh **khách quan từ 3 chỉ số nổi bật nhất của tâm cụm nội bộ** (không dùng rule viết cứng).
+  - Tên cụm được sinh **khách quan từ 3 chỉ số nổi bật nhất của tâm cụm nội bộ**.
 
 ---
 

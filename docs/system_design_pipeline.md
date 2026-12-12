@@ -1,4 +1,4 @@
-# System Design & Pipeline: Hệ thống Phân cụm Lối chơi & Gợi ý Cầu thủ Tương đồng (EA Sports FC)
+# System Design & Pipeline: Hệ thống Phân cụm Lối chơi & Gợi ý Cầu thủ Tương đồng
 
 ## 1. Tổng quan & Mục tiêu Kiến trúc
 
@@ -8,7 +8,7 @@ Hệ thống phân cụm cầu thủ đá sân (**loại trừ Thủ môn - `GK`
 3. Xem hồ sơ (ảnh `photo_url`, CLB, giải đấu, quốc tịch, tuổi, vị trí, `overall`) và chi tiết **29 chỉ số kỹ năng** của từng cầu thủ.
 4. **Thay đổi bộ lọc nhiều lần tùy ý** (tuổi, `overall`, vị trí, giới tính, giải đấu, CLB, quốc tịch, phạm vi cụm, số lượng $N$...) ngay trên phiên làm việc hiện tại với tốc độ phản hồi tức thì.
 
-### Luồng Pipeline & Mô hình phối hợp 2 Team
+### Luồng Pipeline
 
 ```text
            [ EA Sports FC Ratings API (drop-api.ea.com) ]
@@ -25,7 +25,7 @@ Hệ thống phân cụm cầu thủ đá sân (**loại trừ Thủ môn - `GK`
                                   │
                                   ▼
      ┌────────────────────────────────────────────────────────┐
-     │         TEAM MODEL (Feature Eng + 2-Tier K-Means)      │
+     │         MODEL (Feature Eng + 2-Tier K-Means)           │
      │                                                        │
      │  1. Row-wise Z-score trên 29 chỉ số -> style_matrix.npy│
      │  2. Tầng 1: K-Means toàn cục (K1=6 đại nhóm lối chơi)  │
@@ -42,7 +42,7 @@ Hệ thống phân cụm cầu thủ đá sân (**loại trừ Thủ môn - `GK`
           └───────────────────────┬───────────────────────┘
                                   ▼
      ┌────────────────────────────────────────────────────────┐
-     │       TEAM SYSTEM (Search, Dynamic Filter & UI)        │
+     │          SYSTEM (Search, Dynamic Filter & UI)          │
      │                                                        │
      │  1. Nạp Data Contract Artifacts vào bộ nhớ             │
      │  2. Chọn cầu thủ mục tiêu -> lấy cụm & vector lối chơi │
@@ -59,11 +59,11 @@ Hệ thống phân cụm cầu thủ đá sân (**loại trừ Thủ môn - `GK`
 ```text
 Project/
 ├── data/
-│   ├── players_raw.csv                    # [Đã có] 17,873 cầu thủ thô từ EA API (bao gồm GK)
+│   ├── players_raw.csv                    # 17,873 cầu thủ thô từ EA API (bao gồm GK)
 │   ├── players_29_attributes.csv          # 15,859 cầu thủ ngoài sân sạch với 29 chỉ số
 │   ├── players_clustered.parquet          # Bảng cầu thủ đá sân đầy đủ thuộc tính + nhãn cụm
 │   └── style_matrix.npy                   # Ma trận vector lối chơi chuẩn hóa (N x 29, float32)
-├── data_crawl_preprocess/                 # [Đã có] Thu thập & tiền xử lý dữ liệu ban đầu
+├── data_crawl_preprocess/                 # Thu thập & tiền xử lý dữ liệu ban đầu
 │   ├── ea_ratings_scraper.py              # Script cào dữ liệu thô từ EA Sports FC API
 │   └── preprocess.ipynb                   # Notebook lọc GK, tính age, chuẩn hóa 29 chỉ số
 ├── artifacts/                             # Artifact mô hình từ TEAM MODEL
@@ -71,17 +71,17 @@ Project/
 │   ├── style_config.json                  # Danh sách 29 cột kỹ năng & tham số chuẩn hóa
 │   ├── cluster_profiles.json              # Tên gọi, mô tả và thống kê đặc trưng 12 cụm
 │   └── k1_evaluation.png                  # Biểu đồ Elbow, Silhouette/DB & so sánh K1=5 vs K1=6
-├── model_pipeline/                        # Mã nguồn của TEAM MODEL
+├── model_pipeline/                        # Mã nguồn MODEL
 │   ├── __init__.py
 │   ├── config.py                          # Định nghĩa tên cột, đường dẫn, dải K thử nghiệm
 │   ├── features.py                        # Tạo vector lối chơi style_matrix.npy từ CSV sạch
 │   └── train_kmeans.py                    # Đánh giá K (Elbow/Silhouette), train & xuất artifacts
-├── system_app/                            # Mã nguồn của TEAM SYSTEM
+├── system_app/                            # Mã nguồn SYSTEM
 │   ├── __init__.py
 │   ├── repository.py                      # Nạp và quản lý dữ liệu từ Data Contract
 │   ├── matcher.py                         # Bộ lọc đa điều kiện & tính điểm tương đồng Top N
 │   └── app.py                             # Giao diện người dùng (xem chỉ số, lọc lại liên tục)
-├── docs/                                  # (Ignore trên Git) Tài liệu thiết kế dự án
+├── docs/                                  # Tài liệu thiết kế dự án
 │   └── system_design_pipeline.md          # Tài liệu thiết kế hệ thống & pipeline (file này)
 ├── tests/                                 # Kiểm thử Data Contract, matcher & app
 ├── streamlit_app.py                       # Điểm khởi chạy giao diện Streamlit
@@ -92,9 +92,9 @@ Project/
 
 ---
 
-## 3. Hợp đồng Dữ liệu (Data Contract) giữa Team Model & Team System
+## 3. Hợp đồng Dữ liệu (Data Contract) giữa Model & System
 
-Để hai team phát triển độc lập mà không xung đột khi ghép nối, các artifact đầu ra của **Team Model** (và cũng là đầu vào của **Team System**) phải tuân thủ quy chuẩn sau:
+Để hai luồng phát triển độc lập mà không xung đột khi ghép nối, các artifact đầu ra của **Model** (và cũng là đầu vào của **System**) phải tuân thủ quy chuẩn sau:
 
 ### 3.1. File `data/players_clustered.parquet`
 * **Phạm vi:** Chỉ gồm cầu thủ đá sân (đã loại bỏ hoàn toàn `GK`), chỉ số dòng `row_idx` đánh số liên tục từ `0` đến `N - 1` (`N = 14,412` cầu thủ nam ngoài sân sau bước tiền xử lý).
@@ -158,7 +158,7 @@ Cấu trúc JSON mô tả từng cụm để giao diện hiển thị giải th�
 
 ---
 
-### Phần 1: TEAM MODEL (`model_pipeline/`)
+### Phần 1: MODEL (`model_pipeline/`)
 
 #### Công đoạn 1.1: Trích xuất đặc trưng lối chơi (`features.py`)
 * **Input:** `data/players_29_attributes.csv` và `model_pipeline/config.py`.
@@ -185,7 +185,7 @@ Cấu trúc JSON mô tả từng cụm để giao diện hiển thị giải th�
 
 ---
 
-### Phần 2: TEAM SYSTEM (`system_app/`)
+### Phần 2: SYSTEM (`system_app/`)
 
 #### Công đoạn 2.1: Bộ máy Tìm kiếm, Lọc động & Xếp hạng (`matcher.py`)
 * **Input (mỗi khi người dùng chọn cầu thủ hoặc thay đổi filter):**
@@ -224,10 +224,10 @@ Cấu trúc JSON mô tả từng cụm để giao diện hiển thị giải th�
 
 ---
 
-## 5. Checklist Đồng bộ & Kiểm thử Tích hợp (2 Team)
+## 5. Checklist Đồng bộ & Kiểm thử Tích hợp
 
 * [x] **Giai đoạn 0 hoàn tất:** Đã thu thập `data/players_raw.csv` (`17,873` dòng) và chạy `data_crawl_preprocess/preprocess.ipynb` xuất `data/players_29_attributes.csv` (`14,412` cầu thủ nam ngoài sân, đủ 29 chỉ số).
-* [x] **Team Model hoàn tất (`K-Means 2 tầng` → `12` cụm):** Đã xuất `data/players_clustered.parquet`, `data/style_matrix.npy`, `artifacts/kmeans_model.joblib`, `artifacts/style_config.json`, `artifacts/cluster_profiles.json`.
+* [x] **Model hoàn tất (`K-Means 2 tầng` → `12` cụm):** Đã xuất `data/players_clustered.parquet`, `data/style_matrix.npy`, `artifacts/kmeans_model.joblib`, `artifacts/style_config.json`, `artifacts/cluster_profiles.json`.
 * [x] **Khớp số dòng & Index:** `len(players_clustered) == style_matrix.shape[0] == 14412` và cột `row_idx` chạy liên tục `0..14411`.
 * [x] **Sạch thủ môn:** Không còn bản ghi nào chứa `"GK"` trong `positions` của `players_clustered.parquet`.
 * [ ] **Kiểu dữ liệu lọc sạch:** `age`, `overall` và 29 cột chỉ số đều ở dạng số nguyên sạch (không chứa `NaN`) để bộ lọc khoảng (`min` – `max`) hoạt động chính xác.

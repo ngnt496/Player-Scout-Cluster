@@ -14,6 +14,8 @@ STYLE_CONFIG_PATH = ARTIFACTS_DIR / "style_config.json"
 KMEANS_MODEL_PATH = ARTIFACTS_DIR / "kmeans_model.joblib"
 CLUSTER_PROFILES_PATH = ARTIFACTS_DIR / "cluster_profiles.json"
 
+K1_EVAL_CHART_PATH = ARTIFACTS_DIR / "k1_evaluation.png"
+
 ATTRS = [
     "crossing",
     "finishing",
@@ -60,8 +62,10 @@ META_COLS = [
     "photo_url",
 ]
 
-K_RANGE = range(6, 13)      # Tầng 1: thử nghiệm K1 trong [6, 12]
+K_RANGE = range(2, 13)      # Tầng 1: quét đầy đủ K1 trong [2, 12] để đánh giá toàn diện
+K1_MIN_DOMAIN = 6           # Ngưỡng tối thiểu về nghiệp vụ để tách đủ 6 đại nhóm vai trò
 SUB_K_RANGE = range(2, 5)   # Tầng 2: thử nghiệm k2 trong [2, 4] cho mỗi cụm tầng 1
 MIN_SUBCLUSTER_SIZE = 150   # Ngưỡng tối thiểu số cầu thủ mỗi cụm con để tránh cụm nhiễu
 RANDOM_STATE = 42
+STABILITY_SEEDS = [0, 17, 99, 123]
 EPS = 1e-8

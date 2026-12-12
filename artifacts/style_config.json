@@ -1,9 +1,5 @@
 {
-  "normalization": "row_wise_zscore",
-  "eps": 1e-08,
-  "n_players": 14412,
-  "n_features": 29,
-  "attributes": [
+  "feature_columns": [
     "crossing",
     "finishing",
     "heading_accuracy",
@@ -33,5 +29,12 @@
     "defensive_awareness",
     "standing_tackle",
     "sliding_tackle"
-  ]
+  ],
+  "normalization": {
+    "method": "row_zscore",
+    "epsilon": 1e-08,
+    "ddof": 0
+  },
+  "n_players": 14412,
+  "n_features": 29
 }

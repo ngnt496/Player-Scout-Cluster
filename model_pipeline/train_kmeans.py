@@ -261,7 +261,10 @@ def train_and_export(k1=None, k2=None):
             cid_map[s_id] = cid
 
             global_clusters[member_rows] = cid
-            cluster_distance[member_rows] = sub_dists[local_mask]
+            style_centroid = style_matrix[member_rows].mean(axis=0)
+            cluster_distance[member_rows] = np.linalg.norm(
+                style_matrix[member_rows] - style_centroid, axis=1
+            ).astype(np.float32)
 
             # Tâm cụm trong không gian đã chuẩn hóa nội cụm cho biết chỉ số nào trội hơn mặt bằng nhóm
             centroid_diff = sub_km.cluster_centers_[s_id]

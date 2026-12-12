@@ -1,0 +1,123 @@
+"""The shared boundary with Team Model. Feature order is part of the contract."""
+
+FEATURE_COLUMNS = (
+    "crossing",
+    "finishing",
+    "heading_accuracy",
+    "short_passing",
+    "volleys",
+    "dribbling",
+    "curve",
+    "fk_accuracy",
+    "long_passing",
+    "ball_control",
+    "acceleration",
+    "sprint_speed",
+    "agility",
+    "reactions",
+    "balance",
+    "shot_power",
+    "jumping",
+    "stamina",
+    "strength",
+    "long_shots",
+    "aggression",
+    "interceptions",
+    "positioning",
+    "vision",
+    "penalties",
+    "composure",
+    "defensive_awareness",
+    "standing_tackle",
+    "sliding_tackle",
+)
+
+ATTRIBUTE_LABELS = dict(
+    zip(
+        FEATURE_COLUMNS,
+        (
+            "Tạt bóng",
+            "Dứt điểm",
+            "Đánh đầu",
+            "Chuyền ngắn",
+            "Vô lê",
+            "Rê bóng",
+            "Độ xoáy",
+            "Đá phạt",
+            "Chuyền dài",
+            "Khống chế bóng",
+            "Tăng tốc",
+            "Tốc độ chạy",
+            "Linh hoạt",
+            "Phản ứng",
+            "Thăng bằng",
+            "Lực sút",
+            "Bật nhảy",
+            "Thể lực",
+            "Sức mạnh",
+            "Sút xa",
+            "Quyết liệt",
+            "Cắt bóng",
+            "Chọn vị trí",
+            "Tầm nhìn",
+            "Penalty",
+            "Bình tĩnh",
+            "Nhận thức phòng ngự",
+            "Tắc bóng đứng",
+            "Xoạc bóng",
+        ),
+        strict=True,
+    )
+)
+
+ATTRIBUTE_GROUPS = {
+    "Tấn công": ("crossing", "finishing", "heading_accuracy", "volleys", "positioning"),
+    "Kiểm soát": ("dribbling", "ball_control", "agility", "balance", "composure"),
+    "Chuyền bóng": ("short_passing", "long_passing", "vision", "curve", "fk_accuracy"),
+    "Tốc độ": ("acceleration", "sprint_speed", "reactions"),
+    "Thể chất": ("jumping", "stamina", "strength", "aggression"),
+    "Phòng ngự": ("interceptions", "defensive_awareness", "standing_tackle", "sliding_tackle"),
+    "Sút bóng": ("shot_power", "long_shots", "penalties"),
+}
+
+TEXT_COLUMNS = (
+    "player_id",
+    "name",
+    "positions",
+    "primary_position",
+    "gender",
+    "nationality",
+    "league",
+    "team",
+    "photo_url",
+    "style_label",
+)
+INTEGER_COLUMNS = ("row_idx", "age", "overall", "style_cluster", *FEATURE_COLUMNS)
+REQUIRED_COLUMNS = (*TEXT_COLUMNS, *INTEGER_COLUMNS, "cluster_distance")
+GENDERS = ("Men's Football", "Women's Football")
+POSITIONS = (
+    "ST",
+    "CF",
+    "LW",
+    "RW",
+    "LF",
+    "RF",
+    "CAM",
+    "CM",
+    "CDM",
+    "LM",
+    "RM",
+    "LWB",
+    "RWB",
+    "LB",
+    "RB",
+    "CB",
+    "SW",
+)
+ARTIFACT_FILES = (
+    "data/players_clustered.parquet",
+    "data/style_matrix.npy",
+    "artifacts/cluster_profiles.json",
+    "artifacts/style_config.json",
+    "bundle_info.json",
+)

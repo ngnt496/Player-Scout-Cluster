@@ -23,6 +23,9 @@ def load_clean_players(input_path=CLEAN_DATA_PATH):
     df[ATTRS] = df[ATTRS].astype("int32")
     df["age"] = pd.to_numeric(df["age"], errors="coerce").fillna(0).astype("int32")
     df["overall"] = pd.to_numeric(df["overall"], errors="coerce").fillna(0).astype("int32")
+    for col, default in (("team", "Free Agent"), ("league", "Unknown"), ("nationality", "Unknown")):
+        df[col] = df[col].fillna("").astype(str).str.strip().replace("", default)
+    df["photo_url"] = df["photo_url"].fillna("").astype(str).str.strip()
     df["row_idx"] = np.arange(len(df), dtype="int64")
     return df
 
@@ -50,11 +53,14 @@ def build_features(
 
     np.save(matrix_path, style_matrix)
     config = {
-        "normalization": "row_wise_zscore",
-        "eps": EPS,
+        "feature_columns": ATTRS,
+        "normalization": {
+            "method": "row_zscore",
+            "epsilon": EPS,
+            "ddof": 0,
+        },
         "n_players": int(len(df)),
         "n_features": int(len(ATTRS)),
-        "attributes": ATTRS,
     }
     with open(config_path, "w", encoding="utf-8") as f:
         json.dump(config, f, ensure_ascii=False, indent=2)
